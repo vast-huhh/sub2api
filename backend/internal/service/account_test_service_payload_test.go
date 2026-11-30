@@ -3,6 +3,7 @@
 package service
 
 import (
+	"context"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -25,7 +26,7 @@ func TestCreateTestPayload_Temperature(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.model, func(t *testing.T) {
-			payload, err := createTestPayload(tt.model)
+			payload, err := createTestPayload(context.Background(), tt.model)
 			require.NoError(t, err)
 
 			temperature, present := payload["temperature"]
