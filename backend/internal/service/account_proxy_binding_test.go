@@ -99,7 +99,7 @@ func TestRequireAccountProxyBinding(t *testing.T) {
 func TestProxyBindingErrorIsPersistentTransportError(t *testing.T) {
 	proxyID := int64(64)
 	err := requireAccountProxyBinding(&Account{ID: 1, ProxyID: &proxyID}, "")
-	require.True(t, classifyUpstreamTransportError(err).Persistent)
+	require.Equal(t, upstreamTransportProxyAuth, classifyUpstreamTransportError(err))
 }
 
 func TestDoOpenAIUpstreamRefusesDirectSendForBoundAccount(t *testing.T) {
