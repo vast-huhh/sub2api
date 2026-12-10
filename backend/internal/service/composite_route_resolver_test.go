@@ -17,6 +17,7 @@ func TestCompositeRouteResolverCNDeepSeekFlashReasoningSuffix(t *testing.T) {
 	const alias = base + "-max"
 	deepseek := Account{Platform: PlatformDeepseek, Credentials: map[string]any{"model_mapping": map[string]any{base: base}}}
 	openai := Account{Platform: PlatformOpenAI, Credentials: map[string]any{"model_mapping": map[string]any{base: base}}}
+	exactAlias := Account{Platform: PlatformOpenAI, Credentials: map[string]any{"model_mapping": map[string]any{alias: base}}}
 	baseRoute := CompositeModelRoute{ID: 1, GroupID: 7, PublicModel: base, MatchType: CompositeRouteMatchExact, TargetPlatform: PlatformDeepseek, UpstreamModel: base, Endpoint: CompositeRouteEndpointChatCompletions, Enabled: true}
 	aliasRoute := CompositeModelRoute{ID: 2, GroupID: 7, PublicModel: alias, MatchType: CompositeRouteMatchExact, TargetPlatform: PlatformOpenAI, UpstreamModel: "explicit-target", Endpoint: CompositeRouteEndpointChatCompletions, Enabled: true}
 	for _, tc := range []struct {
@@ -24,12 +25,14 @@ func TestCompositeRouteResolverCNDeepSeekFlashReasoningSuffix(t *testing.T) {
 		accounts           []Account
 		routes             []CompositeModelRoute
 		platform, upstream string
+		candidates         []string
 	}{
 		{name: "deepseek account ownership", accounts: []Account{deepseek}, platform: PlatformDeepseek, upstream: base},
 		{name: "openai account ownership", accounts: []Account{openai}, platform: PlatformOpenAI, upstream: base},
-		{name: "base route", routes: []CompositeModelRoute{baseRoute}, platform: PlatformDeepseek, upstream: base},
+		{name: "base route overrides normalized ownership", accounts: []Account{openai}, routes: []CompositeModelRoute{baseRoute}, platform: PlatformDeepseek, upstream: base},
+		{name: "exact account alias keeps precedence", accounts: []Account{deepseek, exactAlias}, routes: []CompositeModelRoute{baseRoute}, platform: PlatformOpenAI, upstream: alias},
 		{name: "exact alias route wins", routes: []CompositeModelRoute{baseRoute, aliasRoute}, platform: PlatformOpenAI, upstream: "explicit-target"},
-		{name: "ambiguous ownership stays rejected", accounts: []Account{deepseek, openai}},
+		{name: "base model uses configured provider pool", accounts: []Account{deepseek, openai}, candidates: []string{PlatformDeepseek, PlatformOpenAI}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			svc := &GatewayService{accountRepo: &compositeOwnershipAccountRepo{accounts: tc.accounts}}
@@ -37,8 +40,9 @@ func TestCompositeRouteResolverCNDeepSeekFlashReasoningSuffix(t *testing.T) {
 			resolver.SetModelOwnershipResolver(svc.resolveCompositeModelOwnership)
 			decision, err := resolver.Resolve(context.Background(), 7, alias, CompositeRouteEndpointChatCompletions)
 			require.NoError(t, err)
-			require.Equal(t, tc.platform != "", decision.Matched)
+			require.Equal(t, tc.platform != "" || len(tc.candidates) > 0, decision.Matched)
 			require.Equal(t, tc.platform, decision.TargetPlatform)
+			require.ElementsMatch(t, tc.candidates, decision.CandidatePlatforms)
 			require.Equal(t, tc.upstream, decision.UpstreamModel)
 			require.Equal(t, alias, decision.PublicModel)
 		})

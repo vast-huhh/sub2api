@@ -1707,10 +1707,16 @@ func (s *GatewayService) resolveCompositeModelOwnership(ctx context.Context, gro
 	strongPlatforms := make(map[string]struct{})
 	wildcardPlatforms := make(map[string]struct{})
 	ownership := CompositeModelOwnership{}
+	_, _, reasoningAlias := splitCNDeepSeekFlashReasoningModel(model)
 	for i := range accounts {
 		account := &accounts[i]
 		platform := strings.TrimSpace(account.Platform)
 		if !isConcreteRequestPlatform(platform) {
+			continue
+		}
+		// Let the resolver try the base route before claiming a reasoning alias
+		// through a normalized or wildcard account mapping.
+		if reasoningAlias && !explicitModelMappingClaims(*account, model) {
 			continue
 		}
 		switch CompositeAccountClaimStrength(account, model) {
