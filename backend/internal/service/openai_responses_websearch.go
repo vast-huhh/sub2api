@@ -231,7 +231,7 @@ func (s *OpenAIGatewayService) forwardResponsesWithSearch(ctx context.Context, c
 		}
 		// Use a no-op error writer: the deferred writer emits the appropriate JSON
 		// or SSE terminal error, without writing JSON into an already-started stream.
-		cc, usage, e := s.readCCUpstreamJSONResponse(c, resp, func(*gin.Context, int, string, string) {})
+		cc, usage, e := s.readCCUpstreamJSONResponse(c, resp, account, upstreamModel, func(*gin.Context, int, string, string) {})
 		resp.Body.Close()
 		addOpenAIUsage(&result.Usage, usage)
 		result.Usage.ImageCacheReadTokens += usage.ImageCacheReadTokens

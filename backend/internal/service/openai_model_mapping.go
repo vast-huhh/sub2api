@@ -45,6 +45,8 @@ func normalizeOpenAIChatCompletionsModelForUpstream(account *Account, model stri
 // ResolveThinkingProtocol（thinking_protocol.go）。
 var openAIOAuthForeignModelPrefixes = []string{
 	"claude-",
+	"gpt-oss:",
+	"gpt-oss-",
 	"deepseek-",
 	"glm-",
 	"kimi-",
