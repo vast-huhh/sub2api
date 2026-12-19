@@ -77,8 +77,14 @@ func TestRunTestBackground_ArithmeticPrompt(t *testing.T) {
 			response:   "data: {\"type\":\"response.completed\"}\n\n",
 		},
 		{
-			name: "claude", platform: PlatformAnthropic, accountType: AccountTypeAPIKey,
+			name: "claude_api_key", platform: PlatformAnthropic, accountType: AccountTypeAPIKey,
 			model: "claude-sonnet-4-6", credentials: map[string]any{"api_key": "test-key"},
+			promptPath: "messages.0.content",
+			response:   "data: {\"type\":\"message_stop\"}\n\n",
+		},
+		{
+			name: "claude_oauth", platform: PlatformAnthropic, accountType: AccountTypeOAuth,
+			model: "claude-sonnet-4-6", credentials: map[string]any{"access_token": "test-token"},
 			promptPath: "messages.0.content.0.text",
 			response:   "data: {\"type\":\"message_stop\"}\n\n",
 		},
