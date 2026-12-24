@@ -32,6 +32,7 @@ func TestScheduledTestPrompt(t *testing.T) {
 }
 
 func TestRunTestBackground_ArithmeticPrompt(t *testing.T) {
+	const responsesText = "data: {\"type\":\"response.output_text.delta\",\"delta\":\"42\"}\n\ndata: {\"type\":\"response.completed\"}\n\n"
 	for _, tc := range []struct {
 		name        string
 		platform    string
@@ -46,7 +47,7 @@ func TestRunTestBackground_ArithmeticPrompt(t *testing.T) {
 			name: "openai_oauth", platform: PlatformOpenAI, accountType: AccountTypeOAuth,
 			model: "gpt-5.4", credentials: map[string]any{"access_token": "test-token"},
 			promptPath: "input.0.content.0.text",
-			response:   "data: {\"type\":\"response.completed\"}\n\n",
+			response:   responsesText,
 		},
 		{
 			name: "openai_pat", platform: PlatformOpenAI, accountType: AccountTypeOAuth,
@@ -54,14 +55,14 @@ func TestRunTestBackground_ArithmeticPrompt(t *testing.T) {
 				"access_token": "test-pat", "auth_mode": OpenAIAuthModePersonalAccessToken,
 			},
 			promptPath: "input.0.content.0.text",
-			response:   "data: {\"type\":\"response.completed\"}\n\n",
+			response:   responsesText,
 		},
 		{
 			name: "openai_responses", platform: PlatformOpenAI, accountType: AccountTypeAPIKey,
 			model: "gpt-5.4", credentials: map[string]any{"api_key": "test-key"},
 			extra:      map[string]any{openai_compat.ExtraKeyResponsesSupported: true},
 			promptPath: "input.0.content.0.text",
-			response:   "data: {\"type\":\"response.completed\"}\n\n",
+			response:   responsesText,
 		},
 		{
 			name: "openai_chat", platform: PlatformOpenAI, accountType: AccountTypeAPIKey,
@@ -74,7 +75,7 @@ func TestRunTestBackground_ArithmeticPrompt(t *testing.T) {
 			name: "grok", platform: PlatformGrok, accountType: AccountTypeAPIKey,
 			model: "grok-4.3", credentials: map[string]any{"api_key": "test-key"},
 			promptPath: "input",
-			response:   "data: {\"type\":\"response.completed\"}\n\n",
+			response:   responsesText,
 		},
 		{
 			name: "claude_api_key", platform: PlatformAnthropic, accountType: AccountTypeAPIKey,

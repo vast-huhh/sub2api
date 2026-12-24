@@ -246,6 +246,27 @@ func TestOutboundLocaleOnDemandProbeIsDedupedAndNonBlocking(t *testing.T) {
 	require.Equal(t, 1, prober.callCount())
 }
 
+func TestOutboundLocaleDrainDefersWaitingForOnDemandProbe(t *testing.T) {
+	prober := &scriptedExitProber{results: []*ProxyExitLocationProbeResult{tokyoResult()}, block: make(chan struct{})}
+	svc := NewOpenAIOutboundLocaleService(newMemoryProxyExitLocationRepo(), prober, nil)
+	svc.triggerOnDemandProbe(&Proxy{ID: 64, Protocol: "http", Host: "127.0.0.1", Port: 44004})
+	stopped := make(chan struct{})
+	go func() {
+		svc.StopBackground()
+		close(stopped)
+	}()
+	select {
+	case <-stopped:
+	case <-time.After(time.Second):
+		close(prober.block)
+		t.Fatal("draining must not wait for an on-demand probe")
+	}
+	svc.triggerOnDemandProbe(&Proxy{ID: 65, Protocol: "http", Host: "127.0.0.1", Port: 44005})
+	close(prober.block)
+	svc.Stop()
+	require.Equal(t, 1, prober.callCount())
+}
+
 func TestOutboundLocaleRunDueProbesOnlyProbesDueFollowProxies(t *testing.T) {
 	due := Proxy{ID: 64, Protocol: "http", Host: "127.0.0.1", Port: 44004, Status: StatusActive}
 	fresh := Proxy{ID: 70, Protocol: "http", Host: "127.0.0.1", Port: 44008, Status: StatusActive}

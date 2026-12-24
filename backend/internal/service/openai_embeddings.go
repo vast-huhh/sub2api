@@ -160,6 +160,9 @@ func (s *OpenAIGatewayService) ForwardEmbeddings(
 				SameAccountRetryLimit:  sameAccountRetryLimit,
 			}
 		}
+		if isOpenAIDeterministicClientError(resp.StatusCode) {
+			MarkOpsRequestScopedError(c, openAIUpstreamClientErrorFallbackType)
+		}
 		writeOpenAIEmbeddingsUpstreamResponse(c, resp, respBody, s.responseHeaderFilter)
 		return nil, fmt.Errorf("upstream returned status %d", resp.StatusCode)
 	}

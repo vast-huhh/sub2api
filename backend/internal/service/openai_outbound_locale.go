@@ -241,12 +241,20 @@ func (s *OpenAIOutboundLocaleService) Start() {
 	}()
 }
 
-func (s *OpenAIOutboundLocaleService) Stop() {
+// StopBackground stops scheduled scans without waiting on requests still draining.
+func (s *OpenAIOutboundLocaleService) StopBackground() {
 	if s == nil {
 		return
 	}
 	s.stopOnce.Do(func() { close(s.stopCh) })
 	s.wg.Wait()
+}
+
+func (s *OpenAIOutboundLocaleService) Stop() {
+	if s == nil {
+		return
+	}
+	s.StopBackground()
 	s.onDemandGroup.Wait()
 }
 
