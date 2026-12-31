@@ -19,9 +19,9 @@ afterEach(() => {
 })
 
 describe.each([
-  ['account', AccountTestModal],
-  ['admin account', AdminAccountTestModal]
-] as const)('%s test model picker', (_, component) => {
+  ['account', AccountTestModal, false],
+  ['admin account', AdminAccountTestModal, true]
+] as const)('%s test model picker', (_, component, isCreatable) => {
   function mountPicker(type: 'oauth' | 'apikey') {
     return mount(component, {
       props: {
@@ -62,8 +62,14 @@ describe.each([
       await picker.trigger('click')
       expect(wrapper.findAll('[role="option"]').map((option) => option.text())).toEqual(models.map((model) => model.display_name))
       await wrapper.get('input.select-search-input').setValue('Provider')
-      expect(wrapper.findAll('[role="option"]')).toHaveLength(1)
-      await wrapper.get('[role="option"]').trigger('click')
+      expect(wrapper.findAll('[role="option"]')).toHaveLength(isCreatable ? 2 : 1)
+      if (isCreatable) {
+        expect(wrapper.findAll('[role="option"]').map((option) => option.text())).toEqual([
+          'admin.accounts.useCustomTestModel "Provider"',
+          'Provider Model'
+        ])
+      }
+      await wrapper.findAll('[role="option"]').find((option) => option.text() === 'Provider Model')!.trigger('click')
       expect(picker.text()).toBe('Provider Model')
       await wrapper.findAll('button').find((button) => button.text() === 'admin.accounts.startTest')!.trigger('click')
       await flushPromises()
